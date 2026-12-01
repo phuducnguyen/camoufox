@@ -221,7 +221,7 @@ function applyWindowSize(win) {
     pin = doc.createElement("style");
     pin.textContent = `
     .browserStack {
-      ${innerWidth && !fixedWidth ? `width: ${innerWidth}px !important;` : ""}
+      ${fixedWidth ? "width: 100% !important;" : innerWidth ? `width: ${innerWidth}px !important;` : ""}
       ${innerHeight ? `height: ${innerHeight}px !important;` : ""}
       ${innerHeight ? "flex: unset !important;" : ""}
       overflow: auto;
