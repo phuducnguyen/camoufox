@@ -158,6 +158,11 @@ function applyWindowSize(win) {
   const outerHeight = ChromeUtils.camouGetInt("window.outerHeight");
   const innerWidth = ChromeUtils.camouGetInt("window.innerWidth");
   const innerHeight = ChromeUtils.camouGetInt("window.innerHeight");
+  // HeroFox: the real window is sized for the browser chrome and the identity's page is
+  // pinned inside it, so a phone can have desktop-width toolbars without the page seeing
+  // a desktop-width innerWidth. Absent for every other identity.
+  const layoutWidth = ChromeUtils.camouGetInt("window.layoutWidth");
+  const fixedWidth = !!(layoutWidth && innerWidth && layoutWidth !== innerWidth);
   if (!(outerWidth || outerHeight || innerWidth || innerHeight)) {
     return;
   }
@@ -183,9 +188,11 @@ function applyWindowSize(win) {
     const client = doc.documentElement.getBoundingClientRect();
     const start = stack.getBoundingClientRect();
     return [
-      innerWidth
-        ? Math.round(innerWidth + start.left - client.width)
-        : outerWidth ? outerWidth - win.outerWidth : 0,
+      layoutWidth
+        ? Math.round(layoutWidth - client.width)
+        : innerWidth
+          ? Math.round(innerWidth + start.left - client.width)
+          : outerWidth ? outerWidth - win.outerWidth : 0,
       innerHeight
         ? Math.round(innerHeight + start.top - newTabToolbar() - client.height)
         : outerHeight ? outerHeight - win.outerHeight : 0,
@@ -199,6 +206,10 @@ function applyWindowSize(win) {
   // follows the window, as in stock (fullscreen, the find bar).
   let pin = null;
   const unpin = () => {
+    // A phone's page stays pinned inside its wider window for the window's whole life.
+    if (fixedWidth) {
+      return;
+    }
     if (pin && !misfit().some(Boolean)) {
       pin.remove();
       pin = null;
@@ -210,7 +221,7 @@ function applyWindowSize(win) {
     pin = doc.createElement("style");
     pin.textContent = `
     .browserStack {
-      ${innerWidth ? `width: ${innerWidth}px !important;` : ""}
+      ${innerWidth && !fixedWidth ? `width: ${innerWidth}px !important;` : ""}
       ${innerHeight ? `height: ${innerHeight}px !important;` : ""}
       ${innerHeight ? "flex: unset !important;" : ""}
       overflow: auto;
