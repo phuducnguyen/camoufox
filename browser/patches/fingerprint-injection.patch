@@ -22,7 +22,7 @@ index 095b2f6fd4..bb0c62cd48 100644
  
  #include <inttypes.h>
  #include <stdio.h>
-@@ -3753,9 +3754,22 @@ nsresult nsGlobalWindowInner::GetInnerHeight(CallerType aCallerType,
+@@ -3753,12 +3754,22 @@ nsresult nsGlobalWindowInner::GetInnerHeight(CallerType aCallerType,
  
  int32_t nsGlobalWindowInner::GetOuterWidth(CallerType aCallerType,
                                             ErrorResult& aError) {
@@ -35,9 +35,9 @@ index 095b2f6fd4..bb0c62cd48 100644
    FORWARD_TO_OUTER_OR_THROW(GetOuterWidthOuter, (aCallerType, aError), aError,
                              0);
  }
-+
-+int32_t nsGlobalWindowInner::GetOuterHeight(CallerType aCallerType,
-+                                            ErrorResult& aError) {
+ 
+ int32_t nsGlobalWindowInner::GetOuterHeight(CallerType aCallerType,
+                                             ErrorResult& aError) {
 +  if (auto value = MaskConfig::GetUint32("window.outerHeight");
 +      value && *value > 0) {
 +    return static_cast<int32_t>(*value);
